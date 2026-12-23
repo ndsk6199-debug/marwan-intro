@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#000}
+  #root{position:relative;width:1920px;height:1080px;overflow:hidden;background:#000;font-family:Cairo,sans-serif}
+  .layer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  #tv{position:relative;width:860px;height:620px;border:26px solid #e50914;border-radius:80px;background:#090006;box-shadow:0 0 70px #e50914}
+  .ant{position:absolute;bottom:100%;left:50%;width:14px;height:190px;background:#e50914;transform-origin:bottom}
+  #screen{position:absolute;inset:35px;border-radius:42px;overflow:hidden;background:#120018}
+  #noise{position:absolute;inset:-100px;background:repeating-linear-gradient(0deg,#fff 0 3px,#000 3px 8px,#777 8px 10px,#000 10px 19px);opacity:0}
+  .eye{position:absolute;top:150px;width:110px;height:130px;border-radius:50%;background:#b64cff;box-shadow:0 0 45px #b64cff}
+  #mouth{position:absolute;left:230px;top:330px;width:300px;height:110px;border-bottom:24px solid #b64cff;border-radius:0 0 50% 50%;filter:drop-shadow(0 0 20px #b64cff)}
+  #title{flex-direction:column;color:#fff;direction:rtl;opacity:0}
+  #name{font-size:290px;line-height:1.4;white-space:nowrap;text-shadow:-10px 0 #e50914,10px 0 #b64cff}
+  #en{font-size:64px;letter-spacing:28px;direction:ltr;color:#e50914}
+  #beam{position:absolute;left:0;top:536px;width:1920px;height:8px;background:#fff;box-shadow:0 0 50px 12px #b64cff;transform:scaleX(0)}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="intro" data-start="0" data-duration="6" data-width="1920" data-height="1080">
+  <div class="layer" id="stage">
+    <div id="tv">
+      <i class="ant" style="rotate:-35deg"></i><i class="ant" style="rotate:35deg"></i>
+      <div id="screen">
+        <div class="eye" style="left:180px"></div><div class="eye" style="right:180px"></div>
+        <div id="mouth"></div><div id="noise"></div>
+      </div>
+    </div>
+  </div>
+  <div class="layer" id="title"><div id="name">مروان تيوب</div><div id="en">MARWAN TUBE</div></div>
+  <div id="beam"></div>
+</div>
+<script>
+  const tl = gsap.timeline({ paused: true });
+  gsap.set("#tv", { opacity: 0 });
+
+  // تشغيل التلفزيون
+  tl.to("#beam", { scaleX: 1, duration: .35, ease: "expo.out" }, .2)
+    .to("#beam", { opacity: 0, duration: .2 }, .6)
+    .fromTo("#tv", { opacity: 1, scaleY: .01 }, { scaleY: 1, duration: .5, ease: "back.out(2)", immediateRender: false }, .6);
+
+  // تشويش
+  tl.set("#noise", { opacity: .8 }, 1.1);
+  for (let i = 0; i < 14; i++) tl.set("#noise", { y: (i * 37) % 90 - 45 }, 1.1 + i * .05);
+  tl.set("#noise", { opacity: 0 }, 1.8);
+
+  // الوش بيصحى ويرمش
+  tl.from(".eye,#mouth", { scale: 0, duration: .4, ease: "back.out(3)" }, 1.8)
+    .to(".eye", { scaleY: .08, duration: .08, yoyo: true, repeat: 3 }, 2.4)
+    .to("#tv", { rotation: -5, duration: .2, yoyo: true, repeat: 1 }, 2.5);
+
+  // الكاميرا بتدخل جوه الشاشة
+  tl.to("#stage", { scale: 7, duration: .7, ease: "power4.in" }, 2.9)
+    .set("#stage", { opacity: 0 }, 3.6);
+
+  // الاسم
+  tl.fromTo("#title", { opacity: 0, scale: 2.2 }, { opacity: 1, scale: 1, duration: .35, ease: "power4.out", immediateRender: false }, 3.6)
+    .fromTo("#name", { x: -60, skewX: 25 }, { x: 0, skewX: 0, duration: .5, ease: "elastic.out(1,.3)", immediateRender: false }, 3.75)
+    .from("#en", { opacity: 0, y: 40, duration: .4 }, 4)
+    .to("#title", { scale: 1.06, duration: 1.3, ease: "none" }, 4.1);
+
+  // قفل التلفزيون
+  tl.to("#title", { scaleY: .005, duration: .2, ease: "power3.in" }, 5.5)
+    .set("#title", { opacity: 0 }, 5.7)
+    .fromTo("#beam", { opacity: 1, scaleX: 1 }, { scaleX: 0, duration: .25, immediateRender: false }, 5.7)
+    .set({}, {}, 6);
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines["intro"] = tl;
+</script>
+</body>
+</html>
